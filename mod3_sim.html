@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulación Modulo 3</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <style>
+    /* ====== BODY Y TIPOGRAFÍA ====== */
+    body {
+      background: linear-gradient(135deg, #eceff1, #f5f5f5);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #333;
+      position: relative; /* necesario para que funcione ::before */
+      min-height: 100vh;
+    }
+
+    /* Imagen de fondo con opacidad independiente */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('imgs/UNAM.jpg');
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-size: contain;
+      opacity: 0.2;   /* ajusta la opacidad solo de la imagen */
+      z-index: -1;    /* detrás de todo el contenido */
+    }
+
+    /* ====== CONTENEDOR DE CHAT ====== */
+    .chat-box {
+      max-width: 700px;
+      margin: 50px auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      transition: all 0.3s ease-in-out;
+    }
+
+    h4, h5 {
+      text-align: left;
+      font-size: 30px;
+      font-weight: 600;
+    }
+
+    /* ====== MENSAJES ====== */
+    .chat-message {
+      margin-bottom: 14px;
+      max-width: 75%;
+      padding: 12px 18px;
+      border-radius: 18px;
+      font-size: 15px;
+      line-height: 1.5;
+      word-wrap: break-word;
+      display: inline-block;
+      clear: both;
+      animation: fadeIn 0.3s ease-in-out;
+    }
+
+    .chat-profesor {
+      background-color: #0d6efd;
+      color: white;
+      float: right;
+      text-align: left;
+      border: 1px solid #c3e6cb;
+    }
+
+    .chat-alumno {
+      background-color: #f8f9fa;
+      float: left;
+      border: 1px solid #e0e0e0;
+    }
+
+    /* ====== BOTONES ====== */
+    .option-btn {
+      margin: 6px 0;
+      width: 100%;
+      text-align: left;
+      border-radius: 10px;
+      transition: all 0.2s;
+      font-size: 15px;
+    }
+
+    .option-btn:hover {
+      background-color: #0d6efd;
+      color: white;
+      transform: translateX(3px);
+    }
+
+    /* ====== PANTALLAS FINALES ====== */
+    .end-screen {
+      display: none;
+    }
+
+    .final-note {
+      margin-top: 20px;
+      font-size: 24px;
+      text-align: center;
+      font-weight: bold;
+      color: #2e7d32;
+    }
+
+    /* ====== ANIMACIONES ====== */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ====== PANTALLA INICIAL ====== -->
+  <div class="chat-box" id="pantalla-inicial">
+    <h4 class="mb-3">Simulador de Tecnicas de Negociacion</h4>
+    <p>
+      Este simulador ofrece un escenario didáctico para que docentes practiquen y reflexionen sobre técnicas de negociación en el ámbito educativo. 
+    </p>
+    <p>  
+      El objetivo es explorar la comunicación efectiva, la toma de decisiones pedagógicas y el manejo de conflictos con estudiantes. Tus elecciones afectan el desarrollo del escenario, ayudándote a identificar fortalezas y áreas a mejorar.
+    </p>
+    <button class="btn btn-primary mt-3" onclick="iniciarSimulacion()">Iniciar Simulación</button>
+  </div>
+
+  <!-- ====== CHAT PRINCIPAL ====== -->
+  <div class="chat-box" id="chat-container" style="display: none;">
+    <h5 style="text-align: center;" >GRUPO 7 DE CALCULO</h5>
+    <div>
+      <hr style="border: none; height: 2px; background-color: black;">
+    </div>
+    <div id="chat-content">
+      <div class="chat-message chat-alumno">
+        Respecto a lo que le comentamos la última vez, queríamos saber si es posible cambiar el tema que nos tocó para la exposición. Pensamos que otro tema se adapta mejor a nuestras habilidades.
+      </div>
+
+      <div id="opciones-iniciales">
+        <button class="btn btn-outline-secondary option-btn" onclick="metodoFirme()">
+          <strong>A) Rechazar directamente el cambio</strong>
+        </button>
+        <button class="btn btn-outline-secondary option-btn" onclick="metodoHardvard()">
+          <strong>B) Preguntar las razones del equipo</strong>
+        </button>
+        <button class="btn btn-outline-secondary option-btn" onclick="metodoIntegrativo()">
+          <strong>C) Ofrecer posibilidad de cambio bajo condiciones</strong>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== PANTALLAS FINALES ====== -->
+  <div class="chat-box end-screen" id="pantalla-A1">
+    <h5>Equidad</h5>
+    <p>Su criterio ha sido justo con todo el grupo, sin embargo, convendría considerar que no todos los aprendizajes potenciales tienen el mismo valor o impacto, por lo que podrían existir diferencias en lo que cada estudiante puede obtener del curso.</p>
+    <h1 class="final-note">Completado</h1>
+    <button class="btn btn-primary mt-3" onclick="reiniciar()">Volver a intentar</button>
+  </div>
+
+  <div class="chat-box end-screen" id="pantalla-A2">
+    <h5>Negociación distributiva</h5>
+    <p>Su criterio ha definido el alcance final de la presentación, sin embargo, sería conveniente considerar cómo podría afectar la planificación del curso o si existen alternativas que permitan llegar a un acuerdo más favorable para ambas partes.</p>
+    <h1 class="final-note">Completado</h1>
+    <button class="btn btn-primary mt-3" onclick="reiniciar()">Volver a intentar</button>
+  </div>
+
+  <div class="chat-box end-screen" id="pantalla-A3">
+    <h5>Negociación integrativa</h5>
+    <p>Su criterio ha considerado tanto la posición del grupo como la suya, sin embargo, reflexione que tanto está sacrificando para lograr este equilibrio.</p>
+    <h1 class="final-note">Completado</h1>
+    <button class="btn btn-primary mt-3" onclick="reiniciar()">Volver a intentar</button>
+  </div>
+  
+  <div class="chat-box end-screen" id="pantalla-B1">
+    <h5>Tecnica de Hardvard</h5>
+    <p>Su criterio ha considerado los intereses del grupo; sin embargo, convendría reflexionar si lo que está concediendo realmente es lo más adecuado para los objetivos del curso.</p>
+    <p><h1 class="final-note"> Completado </h1></p>
+    <button class="btn btn-primary mt-3" onclick="reiniciar()">Volver a intentar</button>
+  </div>
+
+  <div class="chat-box end-screen" id="pantalla-B2">
+    <h5>Negociación integrativa</h5>
+    <p>Su criterio ha considerado tanto la posicion del grupo como la suya, sin embargo, reflexione que tanto esta sacrificando para lograr este equlibrio.</p>
+    <p><h1 class="final-note"> Completado </h1></p>
+    <button class="btn btn-primary mt-3" onclick="reiniciar()">Volver a intentar</button>
+  </div>
+
+  <div class="chat-box end-screen" id="pantalla-B3">
+    <h5>Tecnica de SPIN</h5>
+    <p>Su criterio ha buscado integrar al grupo en la solución, lo cual constituye un enfoque válido y pedagógico para el curso.</p>
+    <p><h1 class="final-note"> Completado </h1></p>
+    <button class="btn btn-primary mt-3" onclick="reiniciar()">Volver a intentar</button>
+  </div>
+
+  <div class="chat-box end-screen" id="pantalla-C1">
+    <h5>Tecnica de Hardvard</h5>
+    <p>Su decisión ha permitido que el equipo desarrolle su potencial en otra presentación, sin embargo, existe la posibilidad de que esto se aleje de los objetivos del curso. </p>
+    <p><h1 class="final-note"> Completado </h1></p>
+    <button class="btn btn-primary mt-3" onclick="reiniciar()">Volver a intentar</button>
+  </div>
+
+  <div class="chat-box end-screen" id="pantalla-C2">
+    <h5 class="mb-3">Tecnica de Hardvard</h5>
+    <p>Su criterio ha considerado tanto la posicion del grupo como la suya, sin embargo, reflexione que tanto esta sacrificando para lograr este equlibrio. </p>
+    <p><h1 class="final-note"> Completado </h1></p>
+    <button class="btn btn-primary mt-3" onclick="reiniciar()">Volver a intentar</button>
+  </div>
+
+  <!-- Mantener todas las demás pantallas finales con el mismo estilo... -->
+
+  <!-- ====== SCRIPT ====== -->
+  <script>
+    function iniciarSimulacion() {
+      document.getElementById("pantalla-inicial").style.display = "none";
+      document.getElementById("chat-container").style.display = "block";
+    }
+
+    /* MÉTODOS DEL SIMULADOR */
+    function metodoFirme() {
+      const chat = document.getElementById("chat-content");
+      document.getElementById("opciones-iniciales").style.display = "none";
+
+      chat.innerHTML += `
+        <div class="chat-message chat-profesor">
+          El tema se designó desde un inicio, y en principio, todos los equipos deben mantenerlo.
+        </div>
+        <div class="chat-message chat-alumno">
+          Entendemos, pero sentimos que no podremos dar una buena exposición. ¿No habría alguna excepción?
+        </div>
+        <div id="opciones-inicio">
+          <button class="btn btn-outline-secondary option-btn" onclick="rechazoA()">
+            <strong>Mantener rechazo absoluto</strong>
+          </button>
+          <button class="btn btn-outline-secondary option-btn" onclick="permiteA()">
+            <strong>Permitir cambio con penalización</strong>
+          </button>
+          <button class="btn btn-outline-secondary option-btn" onclick="neutroA()">
+            <strong>Ofrecer apoyo extra en el tema asignado</strong>
+          </button>
+        </div>
+      `;
+    }
+
+    function rechazoA() {
+      const chat = document.getElementById("chat-content");
+      document.getElementById("opciones-inicio").style.display = "none";
+      chat.innerHTML += '<div class="chat-message chat-profesor">No es posible cambiar el tema. Deben mantenerlo como se asignó, para ser justos con todos los equipos.</div>';
+      chat.innerHTML += '<div class="chat-message chat-alumno">Entiendo, gracias por su tiempo.</div>';
+      setTimeout(() => mostrarPantalla('pantalla-A1'), 1500);
+    }
+
+    function permiteA() {
+      const chat = document.getElementById("chat-content");
+      document.getElementById("opciones-inicio").style.display = "none";
+      chat.innerHTML += '<div class="chat-message chat-profesor">Podemos cambiar el tema, pero tendrán menos tiempo de preparación y esto afectará la calificación parcial.</div>';
+      chat.innerHTML += '<div class="chat-message chat-alumno">Entiendo, lo consideraremos.</div>';
+      setTimeout(() => mostrarPantalla('pantalla-A2'), 1500);
+    }
+
+    function neutroA() {
+      const chat = document.getElementById("chat-content");
+      document.getElementById("opciones-inicio").style.display = "none";
+      chat.innerHTML += '<div class="chat-message chat-profesor">No pueden cambiar el tema, pero les proporcionaré material adicional y asesoría para que puedan prepararlo mejor.</div>';
+      chat.innerHTML += '<div class="chat-message chat-alumno">Entiendo, lo consideraremos.</div>';
+      setTimeout(() => mostrarPantalla('pantalla-A3'), 1500);
+    }
+
+    function metodoHardvard() {
+      const chat = document.getElementById("chat-content");
+      document.getElementById("opciones-iniciales").style.display = "none";
+      chat.innerHTML += '<div class="chat-message chat-profesor">¿Por qué consideran que necesitan cambiar el tema?</div>';
+      chat.innerHTML += '<div class="chat-message chat-alumno">Porque el tema que nos tocó tiene demasiada información técnica y creemos que no podremos cubrirlo bien.</div>';
+      chat.innerHTML += `
+        <div id="opciones-despues">
+          <button class="btn btn-outline-secondary option-btn" onclick="aceptarB()">
+            <strong>Aceptar cambio si justifican con argumentos sólidos</strong>
+          </button>
+          <button class="btn btn-outline-secondary option-btn" onclick="negarB()">
+            <strong>Negar cambio pero ofrecer recursos de apoyo</strong>
+          </button>
+          <button class="btn btn-outline-secondary option-btn" onclick="cambioB()">
+            <strong>Pedir propuesta de adaptación sin cambiar tema</strong>
+          </button>
+        </div>
+      `;
+    }
+
+    function aceptarB() {
+      const chat = document.getElementById("chat-content");
+      document.getElementById("opciones-despues").style.display = "none";
+      chat.innerHTML += '<div class="chat-message chat-profesor">Entiendo. Si presentan un argumento sólido y aseguran la calidad de la exposición, pueden cambiar al nuevo tema.</div>';
+      chat.innerHTML += '<div class="chat-message chat-alumno">Gracias, le prometemos que sera una precentacion de calidad.</div>';
+      setTimeout(() => mostrarPantalla('pantalla-B1'), 1500);
+    }
+
+    function negarB() {
+      const chat = document.getElementById("chat-content");
+      document.getElementById("opciones-despues").style.display = "none";
+      chat.innerHTML += '<div class="chat-message chat-profesor">No podemos cambiar el tema, pero les daré recursos y guías para manejarlo correctamente.</div>';
+      chat.innerHTML += '<div class="chat-message chat-alumno">Gracias, agradecemos su ayuda.</div>';
+      setTimeout(() => mostrarPantalla('pantalla-B2'), 1500);
+    }
+
+    function cambioB() {
+      const chat = document.getElementById("chat-content");
+      document.getElementById("opciones-despues").style.display = "none";
+      chat.innerHTML += '<div class="chat-message chat-profesor">Proponme cómo podrían adaptar el tema original para que se ajuste mejor a sus interes sin cambiarlo en gran medida.</div>';
+      chat.innerHTML += '<div class="chat-message chat-alumno">Correcto, si nos permite se lo precentaremos mañana a primera hora de clase</div>';
+      setTimeout(() => mostrarPantalla('pantalla-B3'), 1500);
+    }
+
+    function metodoIntegrativo() {
+      const chat = document.getElementById("chat-content");
+      document.getElementById("opciones-iniciales").style.display = "none";
+      chat.innerHTML += '<div class="chat-message chat-profesor">Podría permitirles cambiar el tema, siempre y cuando cumplan ciertas condiciones.</div>';
+      chat.innerHTML += '<div class="chat-message chat-alumno">Claro, profesor. ¿Cuáles serían las condiciones?</div>';
+      chat.innerHTML += `
+        <div id="opciones-final">
+          <button class="btn btn-outline-secondary option-btn" onclick="aceptarC()">
+            <strong>Seleccionar un nuevo tema que no se encuentre repetido</strong>
+          </button>
+          <button class="btn btn-outline-secondary option-btn" onclick="neutroC()">
+            <strong>Readaptar el tema para ajustarlo mejor a los intereses del grupo</strong>
+          </button>
+        </div>
+      `;
+    }
+
+    function aceptarC() {
+      const chat = document.getElementById("chat-content");
+      document.getElementById("opciones-final").style.display = "none";
+      chat.innerHTML += '<div class="chat-message chat-profesor"> Puedén volver a seleccionar su tema, siempre y cuando no coincida con el de otro equipo. </div>';
+      chat.innerHTML += '<div class="chat-message chat-alumno"> Perfecto, permitame pensar esto con mi equipo. </div>';
+      setTimeout(() => mostrarPantalla('pantalla-C1'), 1500);
+    }
+
+    function neutroC() {
+      const chat = document.getElementById("chat-content");
+      document.getElementById("opciones-final").style.display = "none";
+      chat.innerHTML += '<div class="chat-message chat-profesor"> Tienen permiso de readaptar su tema, siempre que no se aleje demasiado de la propuesta original. </div>';
+      chat.innerHTML += '<div class="chat-message chat-alumno"> Correcto, lo consultare con el equipo. </div>';
+      setTimeout(() => mostrarPantalla('pantalla-C2'), 1500);
+    }
+
+    function mostrarPantalla(id) {
+      document.getElementById("chat-container").style.display = "none";
+      document.getElementById(id).style.display = "block";
+    }
+
+    function reiniciar() {
+      location.reload();
+    }
+  </script>
+</body>
+</html>
